@@ -47,6 +47,7 @@ button {
 
 <script>
 <script>
+<script>
 async function buscar() {
 
   const termos = [
@@ -59,9 +60,9 @@ async function buscar() {
   let vagasFinal = [];
 
   for (let termo of termos) {
-    const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(
-      `https://api.adzuna.com/v1/api/jobs/br/search/1?app_id=b52cb0e8&app_key=F62E4Bbaecd9E8897FB052FC39D777B8&results_per_page=5&what=${encodeURIComponent(termo)}&where=rio%20de%20janeiro`
-    )}`;
+    const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(
+      "https://api.adzuna.com/v1/api/jobs/br/search/1?app_id=b52cb0e8&app_key=F62E4Bbaecd9E8897FB052FC39D777B8&results_per_page=5&what=" + encodeURIComponent(termo) + "&where=rio%20de%20janeiro"
+    );
 
     try {
       const res = await fetch(url);
@@ -73,42 +74,46 @@ async function buscar() {
       }
 
     } catch (e) {
-      console.log("erro em termo:", termo);
+      console.log("erro:", e);
     }
   }
 
   if (vagasFinal.length === 0) {
-    mostrarVagas([{
+    vagasFinal = [{
       title: "Nenhuma vaga encontrada",
-      company: { display_name: "Tente novamente mais tarde" },
+      company: { display_name: "Tente novamente depois" },
       location: { display_name: "RJ" },
-      description: "A API não retornou resultados agora.",
+      description: "A API não retornou vagas agora.",
       salary_min: null,
       redirect_url: "https://br.indeed.com/"
-    }]);
-  } else {
-    mostrarVagas(vagasFinal);
+    }];
   }
+
+  mostrarVagas(vagasFinal);
 }
 
 function mostrarVagas(vagas) {
   const container = document.getElementById("vagas");
 
-  container.innerHTML = vagas.map(v => `
-    <div class="card">
-      <b>${v.title}</b><br><br>
+  container.innerHTML = "";
 
+  vagas.forEach(v => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <b>${v.title}</b><br><br>
       🏢 ${v.company?.display_name || "Empresa não informada"}<br>
       📍 ${v.location?.display_name || "RJ"}<br><br>
-
-      ${v.description?.slice(0,200) || ""}...<br><br>
-
+      ${(v.description || "").slice(0,200)}...<br><br>
       💰 ${v.salary_min ? "R$ " + v.salary_min : "A combinar"}<br><br>
-
       <a href="${v.redirect_url}" target="_blank">👉 Ver vaga</a>
-    </div>
-  `).join("");
+    `;
+
+    container.appendChild(div);
+  });
 }
+</script>
 </script>
 
   container.innerHTML = vagas.map(v => `
