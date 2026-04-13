@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Agente de Vagas Arquivologia</title>
+
+<style>
+body {
+  background:#0f1117;
+  color:#e2e8f0;
+  font-family: Arial;
+  padding:20px;
+}
+
+h1 {
+  color:#6c8fff;
+}
+
+button {
+  padding:10px 20px;
+  background:#6c8fff;
+  border:none;
+  color:white;
+  cursor:pointer;
+  border-radius:6px;
+  margin-bottom:20px;
+}
+
+.card {
+  background:#1a1d27;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+  border:1px solid #2e3348;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🗂️ Vagas de Arquivologia (GRÁTIS)</h1>
+
+<button onclick="buscar()">🔍 Buscar vagas</button>
+
+<div id="vagas"></div>
+
+<script>
+async function buscar() {
+
+  const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(
+    "https://api.adzuna.com/v1/api/jobs/br/search/1?app_id=b52cb0e8&app_key=F62E4Bbaecd9E8897FB052FC39D777B8&results_per_page=10&what=arquivologia%20estagio&where=rio%20de%20janeiro"
+  )}`;
+
+  try {
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      alert("Erro na API");
+      return;
+    }
+
+    const data = await res.json();
+
+    const vagas = data.results;
+
+    const container = document.getElementById("vagas");
+
+    if (!vagas || vagas.length === 0) {
+      container.innerHTML = "<p>Nenhuma vaga encontrada agora.</p>";
+      return;
+    }
+
+    container.innerHTML = vagas.map(v => `
+      <div class="card">
+        <b>${v.title}</b><br><br>
+
+        🏢 ${v.company?.display_name || "Empresa não informada"}<br>
+        📍 ${v.location?.display_name || "RJ"}<br><br>
+
+        ${v.description?.slice(0,200) || ""}...<br><br>
+
+        💰 ${v.salary_min ? "R$ " + v.salary_min : "A combinar"}<br><br>
+
+        <a href="${v.redirect_url}" target="_blank">👉 Ver vaga</a>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    alert("Erro: " + e.message);
+  }
+}
+</script>
+
+</body>
+</html>
