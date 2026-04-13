@@ -46,8 +46,7 @@ button {
 <div id="vagas"></div>
 
 <script>
-async function buscar() {
-
+<script>
 async function buscar() {
 
   const termos = [
@@ -91,10 +90,26 @@ async function buscar() {
     mostrarVagas(vagasFinal);
   }
 }
-}
 
 function mostrarVagas(vagas) {
   const container = document.getElementById("vagas");
+
+  container.innerHTML = vagas.map(v => `
+    <div class="card">
+      <b>${v.title}</b><br><br>
+
+      🏢 ${v.company?.display_name || "Empresa não informada"}<br>
+      📍 ${v.location?.display_name || "RJ"}<br><br>
+
+      ${v.description?.slice(0,200) || ""}...<br><br>
+
+      💰 ${v.salary_min ? "R$ " + v.salary_min : "A combinar"}<br><br>
+
+      <a href="${v.redirect_url}" target="_blank">👉 Ver vaga</a>
+    </div>
+  `).join("");
+}
+</script>
 
   container.innerHTML = vagas.map(v => `
     <div class="card">
